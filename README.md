@@ -193,5 +193,7 @@ go test ./...               # run tests
 go vet ./...                # vet
 ```
 
+GitHub Actions runs the build, vet and tests on every pull request (`.github/workflows/ci.yml`).
+
 Contributor and architecture conventions (Clean Architecture rules, the response envelope, validation,
 pagination, logging) live in [AGENTS.md](./AGENTS.md) and the linked files under [docs/](./docs/).

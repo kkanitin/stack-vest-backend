@@ -43,6 +43,9 @@ go test ./path/pkg/...  # single package
 go vet ./...
 ```
 
+CI (`.github/workflows/ci.yml`) runs build, vet and tests on every pull request and on pushes to `main`. Tests must
+not call external APIs or need `config.yaml`, a database or Redis; CI provides none of these.
+
 ## Git Policy
 
 - Agents may `git commit` and `git push`, but only to a feature branch named after its Jira ticket:
