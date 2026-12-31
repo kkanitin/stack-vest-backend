@@ -19,8 +19,8 @@ import (
 // createTransactionRequest is a new buy or sell. Quantity and price are pointers so a
 // missing field is rejected while price 0 stays valid; fee is optional (default 0).
 type createTransactionRequest struct {
-	Symbol   string   `json:"symbol" binding:"required"`
-	Name     string   `json:"name" binding:"required"`
+	Symbol   string   `json:"symbol" binding:"required,max=20"`
+	Name     string   `json:"name" binding:"required,max=200"`
 	Side     string   `json:"side" binding:"required,oneof=buy sell"`
 	Quantity *float64 `json:"quantity" binding:"required,gt=0"`
 	Price    *float64 `json:"price" binding:"required,gte=0"`
@@ -101,7 +101,7 @@ func (h *PortfolioHandler) listTransactions(c *gin.Context) {
 func (h *PortfolioHandler) createTransaction(c *gin.Context) {
 	var req createTransactionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, err.Error())
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, err.Error()))
 		return
 	}
 	in := portfoliouc.TransactionInput{
@@ -129,7 +129,7 @@ func (h *PortfolioHandler) createTransaction(c *gin.Context) {
 func (h *PortfolioHandler) updateTransaction(c *gin.Context) {
 	var req updateTransactionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, err.Error())
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, err.Error()))
 		return
 	}
 	if req.Side == nil && req.Quantity == nil && req.Price == nil && req.Fee == nil && req.Note == nil && req.Date == nil {

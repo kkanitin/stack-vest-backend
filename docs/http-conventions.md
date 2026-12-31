@@ -35,6 +35,8 @@ The `/health` endpoint is an explicit exception and keeps its own `{"message": "
 
 **Field-level validation:** `go-playground/validator` (via Gin's `binding` engine — it is the default and only field-level validation library for this project) handles request-field validation. Declare constraints as `binding:"..."` struct tags on the request DTO and let `c.ShouldBindJSON(&req)` enforce them; on error return `response.Err(c, http.StatusBadRequest, err.Error())`. Do not add ad-hoc `len()`/empty checks for things a tag already covers.
 
+- Every client-supplied text field that is stored needs a `max` tag matching its `VARCHAR(n)` column; otherwise an overlong
+  value fails in Postgres as a `500`. Use `bindErrorMessage(err, fallback)` (`handler/bind_error.go`) for a readable message.
 - Common tags: `required`, `min`/`max` (length for strings/slices, value for numbers), `gt`/`gte`/`lt`/`lte`, `oneof`.
 - **Slices/maps need `dive`** to validate their *elements*: `binding:"required,min=1,dive,required"` for `[]string`, and `binding:"required,min=1,dive"` for a slice of structs (without `dive`, element/struct-field tags are silently skipped). Directly-nested (non-slice) structs are validated automatically.
 - **Numeric "0 is valid but missing is not"** can't be expressed with `required` (which rejects the zero value). Use a pointer field (`*float64`) plus an explicit `nil` check.

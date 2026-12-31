@@ -49,7 +49,8 @@ The response goal has those fields plus `id`, `createdAt` and `updatedAt`. Optio
 ## Data & dependencies
 
 - Table `goals`, migration `000013_create_goals`; `000014_goal_volatility` adds the nullable `volatility` column
-  (`CHECK 0–100`, existing goals stay `NULL`). Money columns are `NUMERIC(20,2)`, percentages `NUMERIC(9,4)`.
+  (`CHECK 0–100`, existing goals stay `NULL`); `000015_text_length_limits` makes `name` `VARCHAR(100)` and `currency`
+  `VARCHAR(10)`, matching the API limits. Money columns are `NUMERIC(20,2)`, percentages `NUMERIC(9,4)`.
   `user_id` cascades on user delete. `portfolio_id` is `ON DELETE SET NULL`: deleting a portfolio keeps its linked
   goals and clears the link. Indexed on `user_id` and `portfolio_id`.
 - Config: `goal.max_per_user` (default 50), env var `GOAL_MAX_PER_USER`.
