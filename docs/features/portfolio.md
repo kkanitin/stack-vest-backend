@@ -14,7 +14,7 @@ All endpoints are protected and live under `/api/v1/portfolios`.
 
 | Method | Path                      | Body / params                                   | Response                                                         |
 |--------|---------------------------|-------------------------------------------------|------------------------------------------------------------------|
-| POST   | `/`                       | `{ name*, description }`                        | `201` · `409` portfolio limit reached                           |
+| POST   | `/`                       | `{ name*, description }`                        | `201` · `400` · `409` portfolio limit reached                   |
 | GET    | `/`                       | —                                               | portfolios enriched with `value`, `assetCount`                   |
 | GET    | `/summary`                | —                                               | `{ totalValue, changePct, realisedPnl, unrealisedPnl, diversificationScore }` across all portfolios; `changePct` is the 30-day time-weighted return |
 | GET    | `/history`                | `range` ∈ `7D, 30D, 90D, 1Y, All` (default `30D`), `benchmark?` | `{ range, points: [{ date, value, returnPct, benchmarkClose? }], benchmark? }`, oldest first · `400` bad range / unknown benchmark |
@@ -22,7 +22,7 @@ All endpoints are protected and live under `/api/v1/portfolios`.
 | GET    | `/positions`              | —                                               | every position across all portfolios, enriched with live value   |
 | GET    | `/activity`               | `limit` 1–50 (default 10)                       | newest ledger activity across all portfolios, each row with `portfolioId` and `portfolioName` · `400` bad limit |
 | GET    | `/:id`                    | —                                               | enriched portfolio · `404`                                       |
-| PATCH  | `/:id`                    | `{ name?, description? }` (at least one)        | portfolio · `404`                                                |
+| PATCH  | `/:id`                    | `{ name?, description? }` (at least one)        | portfolio · `400` · `404`                                        |
 | DELETE | `/:id`                    | —                                               | `204` · `404`; linked goals keep existing with `portfolioId` cleared (see [goal.md](./goal.md)) |
 | POST   | `/:id/positions`          | `{ symbol*, name*, shares* > 0, avgCost* ≥ 0 }` | legacy wrapper, records a buy dated today · `201` position · `400` · `404` · `409` position limit |
 | GET    | `/:id/positions`          | `includeClosed` (`true`/`false`, default false) | positions enriched with live value and P&L · `400` bad `includeClosed` · `404` |
@@ -35,6 +35,10 @@ All endpoints are protected and live under `/api/v1/portfolios`.
 | GET    | `/:id/summary`            | —                                               | `{ totalValue, change30d, changePct30d, realisedPnl, unrealisedPnl }` |
 | GET    | `/:id/activity`           | `limit` 1–50 (default 10)                       | ledger activity rows, newest first                               |
 | GET    | `/:id/suggested-return`   | —                                               | `{ available, annualReturn, annualVolatility, lookback, holdings, skipped, note?, priceBasisNote }` · `404`. See [Suggested return](#suggested-return) |
+
+**Text limits** (characters, over the limit → `400` such as `name must be at most 200 characters`): portfolio `name` 200
+and `description` 500; transaction and position `symbol` 20 and `name` 200; transaction `note` 500. The columns are
+`VARCHAR(n)` with the same limits (`000015_text_length_limits`), so change the `max=` tag and the column together.
 
 ## Code map
 
@@ -61,7 +65,7 @@ All endpoints are protected and live under `/api/v1/portfolios`.
 
 - Tables `portfolios`, `portfolio_transactions` (the ledger), `portfolio_positions` (a derived cache),
   `portfolio_activity` (no longer written or read), `user_value_snapshots`. Migrations `000004`, `000005`,
-  `000007`–`000009`, `000011`, `000012`. `000008` and `000009` added `portfolio_id` and backfilled a per-user
+  `000007`–`000009`, `000011`, `000012`, `000015`. `000008` and `000009` added `portfolio_id` and backfilled a per-user
   "Default" portfolio. Positions are `UNIQUE (portfolio_id, symbol)`, so one symbol can appear in several portfolios.
 - `user_value_snapshots` (`000011`) has one row per `(user_id, snapshot_date)`: the user's total USD value across all
   portfolios, as last recorded on that UTC day. It cascades on user delete only.

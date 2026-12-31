@@ -61,14 +61,14 @@ func (h *PortfolioHandler) RegisterRoutes(rg *gin.RouterGroup) {
 // --- Portfolios ---
 
 type createPortfolioRequest struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	Name        string `json:"name" binding:"max=200"`
+	Description string `json:"description" binding:"max=500"`
 }
 
 func (h *PortfolioHandler) createPortfolio(c *gin.Context) {
 	var req createPortfolioRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, "name is required")
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, "invalid request body"))
 		return
 	}
 	if strings.TrimSpace(req.Name) == "" {
@@ -235,8 +235,8 @@ func (h *PortfolioHandler) getPortfolio(c *gin.Context) {
 }
 
 type updatePortfolioRequest struct {
-	Name        *string `json:"name"`
-	Description *string `json:"description"`
+	Name        *string `json:"name" binding:"omitempty,max=200"`
+	Description *string `json:"description" binding:"omitempty,max=500"`
 }
 
 func (h *PortfolioHandler) updatePortfolio(c *gin.Context) {
@@ -244,7 +244,7 @@ func (h *PortfolioHandler) updatePortfolio(c *gin.Context) {
 
 	var req updatePortfolioRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, "invalid request body")
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, "invalid request body"))
 		return
 	}
 	if req.Name == nil && req.Description == nil {
@@ -295,8 +295,8 @@ func (h *PortfolioHandler) deletePortfolio(c *gin.Context) {
 // --- Positions ---
 
 type addPositionRequest struct {
-	Symbol  string   `json:"symbol"`
-	Name    string   `json:"name"`
+	Symbol  string   `json:"symbol" binding:"max=20"`
+	Name    string   `json:"name" binding:"max=200"`
 	Shares  *float64 `json:"shares"`
 	AvgCost *float64 `json:"avgCost"`
 }
@@ -306,7 +306,7 @@ func (h *PortfolioHandler) addPosition(c *gin.Context) {
 
 	var req addPositionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, "symbol, name, shares and avgCost are required")
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, "invalid request body"))
 		return
 	}
 	if req.Symbol == "" || req.Name == "" || req.Shares == nil || req.AvgCost == nil {

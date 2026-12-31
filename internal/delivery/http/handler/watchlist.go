@@ -31,10 +31,10 @@ func (h *WatchlistHandler) RegisterRoutes(rg *gin.RouterGroup) {
 }
 
 type addItemRequest struct {
-	Symbol   string   `json:"symbol" binding:"required"`
-	Name     string   `json:"name" binding:"required"`
-	Type     string   `json:"type"`
-	Category []string `json:"category"`
+	Symbol   string   `json:"symbol" binding:"required,max=20"`
+	Name     string   `json:"name" binding:"required,max=200"`
+	Type     string   `json:"type" binding:"max=50"`
+	Category []string `json:"category" binding:"max=20,dive,max=50"`
 }
 
 func (h *WatchlistHandler) list(c *gin.Context) {
@@ -77,7 +77,7 @@ func (h *WatchlistHandler) list(c *gin.Context) {
 func (h *WatchlistHandler) add(c *gin.Context) {
 	var req addItemRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Err(c, http.StatusBadRequest, "symbol and name are required")
+		response.Err(c, http.StatusBadRequest, bindErrorMessage(err, "invalid request body: symbol and name are required"))
 		return
 	}
 
