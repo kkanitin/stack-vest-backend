@@ -8,7 +8,6 @@ import (
 
 	sentimentdomain "github.com/kanitin/stackvest/backend/internal/domain/sentiment"
 	"github.com/kanitin/stackvest/backend/internal/domain/stock"
-	fmp "github.com/kanitin/stackvest/backend/internal/infrastructure/fmp"
 	"github.com/kanitin/stackvest/backend/pkg/cache"
 )
 
@@ -24,8 +23,8 @@ const (
 // marketDataProvider is implemented by *fmp.Client.
 type marketDataProvider interface {
 	GetQuote(symbol string) (*stock.Quote, error)
-	GetBiggestGainers() ([]fmp.MarketMover, error)
-	GetBiggestLosers() ([]fmp.MarketMover, error)
+	GetBiggestGainers() ([]stock.MarketMover, error)
+	GetBiggestLosers() ([]stock.MarketMover, error)
 }
 
 // UseCase computes the daily composite sentiment score from FMP-sourced
@@ -60,7 +59,7 @@ func (uc *UseCase) Execute(ctx context.Context) (*sentimentdomain.Score, error) 
 func (uc *UseCase) compute(ctx context.Context) (*sentimentdomain.Score, error) {
 	var (
 		vix, index            *stock.Quote
-		gainers, losers       []fmp.MarketMover
+		gainers, losers       []stock.MarketMover
 		vixErr, indexErr      error
 		gainersErr, losersErr error
 		wg                    sync.WaitGroup

@@ -15,8 +15,9 @@ The response is a list envelope. `meta` has only `total` and `currentPageCount`:
 
 ## Code map
 
-- Handler only: `internal/delivery/http/handler/popular.go`. It holds the static `popularAssets` list and calls the
-  FMP client (`GetMostActiveStocks`) directly.
+- Handler: `internal/delivery/http/handler/popular.go`. It holds the static `popularAssets` list and
+  calls `GetMostActiveStocks` through its `stockFetcher` interface, implemented by the FMP client (no use case).
+- Domain: `MostActiveStock` in `internal/domain/stock/stock.go`
 
 ## Caching
 

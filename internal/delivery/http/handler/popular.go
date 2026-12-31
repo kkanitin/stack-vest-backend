@@ -9,16 +9,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	fmp "github.com/kanitin/stackvest/backend/internal/infrastructure/fmp"
-
 	"github.com/kanitin/stackvest/backend/internal/delivery/http/response"
+	"github.com/kanitin/stackvest/backend/internal/domain/stock"
 	"github.com/kanitin/stackvest/backend/pkg/cache"
 	"github.com/kanitin/stackvest/backend/pkg/logger"
 )
 
 // stockFetcher is implemented by *fmp.Client.
 type stockFetcher interface {
-	GetMostActiveStocks(n int) ([]fmp.MostActiveStock, error)
+	GetMostActiveStocks(n int) ([]stock.MostActiveStock, error)
 }
 
 type PopularHandler struct {
