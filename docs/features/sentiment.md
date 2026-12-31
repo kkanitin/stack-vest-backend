@@ -13,7 +13,7 @@ A daily composite market "fear/greed" style score computed from FMP signals.
 ## Code map
 
 - Domain: `internal/domain/sentiment/sentiment.go` (`ScoreFromVIX`, `ScoreFromMomentum`, `ScoreFromBreadth`,
-  `CompositeScore`, `StatusFromScore`)
+  `CompositeScore`, `StatusFromScore`); `MarketMover` in `internal/domain/stock/stock.go`
 - Use case: `internal/usecase/sentiment/sentiment.go`
 - Handler: `internal/delivery/http/handler/sentiment.go`
 

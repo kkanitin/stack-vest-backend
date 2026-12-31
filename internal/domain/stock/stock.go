@@ -40,6 +40,18 @@ type Quote struct {
 	Timestamp     time.Time `json:"timestamp"`
 }
 
+// MostActiveStock is a minimal summary of one of today's most-traded stocks.
+type MostActiveStock struct {
+	Symbol string
+	Name   string
+}
+
+// MarketMover is a minimal summary of one of today's biggest gainers or losers.
+type MarketMover struct {
+	Symbol        string
+	ChangePercent float64
+}
+
 type Searcher interface {
 	SearchSymbol(keywords string) ([]Match, error)
 	SearchName(keywords string) ([]Match, error)

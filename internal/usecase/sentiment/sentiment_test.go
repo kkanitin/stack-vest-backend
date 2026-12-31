@@ -7,13 +7,12 @@ import (
 	"time"
 
 	"github.com/kanitin/stackvest/backend/internal/domain/stock"
-	fmp "github.com/kanitin/stackvest/backend/internal/infrastructure/fmp"
 )
 
 type mockMarketDataProvider struct {
 	quotes  map[string]*stock.Quote
-	gainers []fmp.MarketMover
-	losers  []fmp.MarketMover
+	gainers []stock.MarketMover
+	losers  []stock.MarketMover
 	err     error
 
 	quoteCalls  int
@@ -29,7 +28,7 @@ func (m *mockMarketDataProvider) GetQuote(symbol string) (*stock.Quote, error) {
 	return m.quotes[symbol], nil
 }
 
-func (m *mockMarketDataProvider) GetBiggestGainers() ([]fmp.MarketMover, error) {
+func (m *mockMarketDataProvider) GetBiggestGainers() ([]stock.MarketMover, error) {
 	m.gainerCalls++
 	if m.err != nil {
 		return nil, m.err
@@ -37,7 +36,7 @@ func (m *mockMarketDataProvider) GetBiggestGainers() ([]fmp.MarketMover, error) 
 	return m.gainers, nil
 }
 
-func (m *mockMarketDataProvider) GetBiggestLosers() ([]fmp.MarketMover, error) {
+func (m *mockMarketDataProvider) GetBiggestLosers() ([]stock.MarketMover, error) {
 	m.loserCalls++
 	if m.err != nil {
 		return nil, m.err
@@ -51,8 +50,8 @@ func newMock() *mockMarketDataProvider {
 			vixSymbol:   {Symbol: vixSymbol, Price: 25},
 			indexSymbol: {Symbol: indexSymbol, Price: 5000, ChangePercent: 1.5},
 		},
-		gainers: []fmp.MarketMover{{Symbol: "AAPL", ChangePercent: 5}, {Symbol: "TSLA", ChangePercent: 3}},
-		losers:  []fmp.MarketMover{{Symbol: "META", ChangePercent: -2}},
+		gainers: []stock.MarketMover{{Symbol: "AAPL", ChangePercent: 5}, {Symbol: "TSLA", ChangePercent: 3}},
+		losers:  []stock.MarketMover{{Symbol: "META", ChangePercent: -2}},
 	}
 }
 

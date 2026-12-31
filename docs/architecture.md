@@ -31,6 +31,21 @@ pkg/
   worker/               — Background jobs that run alongside the HTTP server
 ```
 
+## Enforced import rules
+
+`internal/architecture_test.go` checks every import (test files included) and runs with `go test ./...`:
+
+| Layer                          | Must not import                                                              |
+|--------------------------------|------------------------------------------------------------------------------|
+| `domain`                       | anything except the standard library and other `domain` packages             |
+| `usecase`                      | `delivery`, `repository`, `infrastructure`, Gin, pgx, go-redis               |
+| `repository`, `infrastructure` | `usecase`, `delivery`                                                        |
+| `delivery`                     | `repository`, `infrastructure`, pgx                                          |
+| `pkg`                          | `internal`                                                                   |
+
+When it fails, move the shared type or interface into `domain` instead of adding an exception. The only exception is
+`handler/health.go` (and its test), which reads pgxpool stats. `main.go` wires all layers and is not checked.
+
 ## Background jobs
 
 `worker.StartPeriodic(interval, fn)` runs `fn` once at start and then on the interval, never overlapping, and passes

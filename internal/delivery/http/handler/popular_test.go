@@ -8,20 +8,21 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	fmp "github.com/kanitin/stackvest/backend/internal/infrastructure/fmp"
+
+	"github.com/kanitin/stackvest/backend/internal/domain/stock"
 )
 
 // mockStockFetcher satisfies the stockFetcher interface for tests.
 type mockStockFetcher struct {
-	stocks []fmp.MostActiveStock
+	stocks []stock.MostActiveStock
 	err    error
 }
 
-func (m *mockStockFetcher) GetMostActiveStocks(_ int) ([]fmp.MostActiveStock, error) {
+func (m *mockStockFetcher) GetMostActiveStocks(_ int) ([]stock.MostActiveStock, error) {
 	return m.stocks, m.err
 }
 
-var testStocks = []fmp.MostActiveStock{
+var testStocks = []stock.MostActiveStock{
 	{Symbol: "AAPL", Name: "Apple Inc."},
 	{Symbol: "NVDA", Name: "NVIDIA Corporation"},
 	{Symbol: "MSFT", Name: "Microsoft Corporation"},

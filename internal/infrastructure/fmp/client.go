@@ -697,15 +697,9 @@ type fmpMostActive struct {
 	Name   string `json:"name"`
 }
 
-// MostActiveStock is a minimal summary returned by GetMostActiveStocks.
-type MostActiveStock struct {
-	Symbol string
-	Name   string
-}
-
 // GetMostActiveStocks returns the top n most-active stocks from FMP.
 // Pass n ≤ 0 to return all results.
-func (c *Client) GetMostActiveStocks(n int) ([]MostActiveStock, error) {
+func (c *Client) GetMostActiveStocks(n int) ([]stock.MostActiveStock, error) {
 	params := url.Values{}
 	params.Set("apikey", c.apiKey)
 
@@ -724,9 +718,9 @@ func (c *Client) GetMostActiveStocks(n int) ([]MostActiveStock, error) {
 		raw = raw[:n]
 	}
 
-	result := make([]MostActiveStock, 0, len(raw))
+	result := make([]stock.MostActiveStock, 0, len(raw))
 	for _, r := range raw {
-		result = append(result, MostActiveStock{Symbol: r.Symbol, Name: r.Name})
+		result = append(result, stock.MostActiveStock{Symbol: r.Symbol, Name: r.Name})
 	}
 	return result, nil
 }
@@ -736,23 +730,17 @@ type fmpMarketMover struct {
 	ChangesPercentage float64 `json:"changesPercentage"`
 }
 
-// MarketMover is a minimal summary shared by GetBiggestGainers/GetBiggestLosers.
-type MarketMover struct {
-	Symbol        string
-	ChangePercent float64
-}
-
 // GetBiggestGainers returns today's biggest-gaining stocks from FMP.
-func (c *Client) GetBiggestGainers() ([]MarketMover, error) {
+func (c *Client) GetBiggestGainers() ([]stock.MarketMover, error) {
 	return c.getMarketMovers("/biggest-gainers")
 }
 
 // GetBiggestLosers returns today's biggest-losing stocks from FMP.
-func (c *Client) GetBiggestLosers() ([]MarketMover, error) {
+func (c *Client) GetBiggestLosers() ([]stock.MarketMover, error) {
 	return c.getMarketMovers("/biggest-losers")
 }
 
-func (c *Client) getMarketMovers(path string) ([]MarketMover, error) {
+func (c *Client) getMarketMovers(path string) ([]stock.MarketMover, error) {
 	params := url.Values{}
 	params.Set("apikey", c.apiKey)
 
@@ -767,9 +755,9 @@ func (c *Client) getMarketMovers(path string) ([]MarketMover, error) {
 		return nil, fmt.Errorf("fmp decode failed: %w", err)
 	}
 
-	result := make([]MarketMover, 0, len(raw))
+	result := make([]stock.MarketMover, 0, len(raw))
 	for _, r := range raw {
-		result = append(result, MarketMover{Symbol: r.Symbol, ChangePercent: r.ChangesPercentage})
+		result = append(result, stock.MarketMover{Symbol: r.Symbol, ChangePercent: r.ChangesPercentage})
 	}
 	return result, nil
 }
